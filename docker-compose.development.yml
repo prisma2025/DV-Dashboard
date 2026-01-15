@@ -1,0 +1,12 @@
+services:
+  webapptemplate.dev-db:
+    image: postgres:latest
+    container_name: webapptemplate.dev-db
+    environment:
+        - POSTGRES_DB=webapptemplate
+        - POSTGRES_USER=postgres
+        - POSTGRES_PASSWORD=postgres
+    volumes:
+        - ./.containers/webapptemplate-db:/var/lib/postgresql/data 
+    ports:
+        - 5432:5432

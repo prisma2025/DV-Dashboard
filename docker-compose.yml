@@ -1,0 +1,58 @@
+services:
+  webapptemplate.api:
+    image: ${DOCKER_REGISTRY-}webapptemplate
+    container_name: webapptemplate.api
+    hostname: webapptemplate-api.local
+    build:
+      context: backend/WebAppTemplate.Api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - ConnectionStrings__Database=Host=webapptemplate.db;Port=5432;Database=webapptemplate;Username=postgres;Password=postgres;Include Error Detail=true
+      #- Jwt__Secret=SecretGoesHere
+      - Jwt__Issuer=localhost
+      - Jwt__Audience=localhost
+    depends_on:
+      - webapptemplate.db
+    networks:
+      - webapptemplate_backend
+      #- proxy_net
+  webapptemplate.db:
+    image: postgres:latest
+    container_name: webapptemplate.db
+    environment:
+        - POSTGRES_DB=webapptemplate
+        - POSTGRES_USER=postgres
+        - POSTGRES_PASSWORD=postgres
+    volumes:
+        - webapptemplate-db:/var/lib/postgresql/data 
+    ports:
+        - 5432:5432
+    networks:
+      - webapptemplate_backend
+  webapptemplate.frontend:
+    image: ${DOCKER_REGISTRY-}webapptemplate-frontend
+    container_name: webapptemplate.frontend
+    hostname: webapptemplate-frontend.local
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    # environment:
+    #   - REACT_APP_BASE_URL=https://loacalhost:80/
+    #   - REACT_APP_API_URL=https://localhost:8081
+
+    ports:
+      - "80:80"
+    networks:
+      - webapptemplate_backend
+      #- proxy_net
+
+volumes:
+  webapptemplate-db:
+
+networks:
+  webapptemplate_backend:
+  #proxy_net:
+  #  external: true
